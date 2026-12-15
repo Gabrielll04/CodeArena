@@ -130,7 +130,7 @@ export function HistoryDetailPage() {
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={() => downloadFile(`sessao-${slugify(record.packTitle)}-${record.roomCode}.json`, JSON.stringify(record, null, 2))}
+                  onClick={() => void downloadFile(`sessao-${slugify(record.packTitle)}-${record.roomCode}.json`, () => JSON.stringify(record, null, 2))}
                 >
                   <Icon name="download" /> Dados (JSON)
                 </Button>
@@ -174,13 +174,13 @@ function ActivityEvaluation({ record, onSave }: { record: SessionHistory; onSave
           máximo 50 (50 se faltou só um e o resto foi feito).
         </p>
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" size="sm" onClick={() => downloadFile(`avaliacao-${slug}-turma.md`, buildAiFile(record), 'text/markdown')} data-testid="ai-export-class">
+          <Button variant="secondary" size="sm" onClick={() => void downloadFile(`avaliacao-${slug}-turma.md`, () => buildAiFile(record), 'text/markdown')} data-testid="ai-export-class">
             <Icon name="download" /> Arquivo para IA (turma)
           </Button>
           <Button variant="secondary" size="sm" onClick={() => setImportOpen(true)} data-testid="ai-import-open">
             <Icon name="upload" /> Importar avaliação da IA
           </Button>
-          <Button variant="primary" size="sm" onClick={() => downloadFile(`notas-${slug}-${record.roomCode}.csv`, gradesCsv(record), 'text/csv')} data-testid="download-grades">
+          <Button variant="primary" size="sm" onClick={() => void downloadFile(`notas-${slug}-${record.roomCode}.csv`, () => gradesCsv(record), 'text/csv')} data-testid="download-grades">
             <Icon name="download" /> Notas (CSV)
           </Button>
         </div>
@@ -299,7 +299,7 @@ function StudentEvaluation({
         <Button
           variant="secondary"
           size="sm"
-          onClick={() => downloadFile(`avaliacao-${slug}-${pseudonym(record, playerId)}.md`, buildAiFile(record, [playerId]), 'text/markdown')}
+          onClick={() => void downloadFile(`avaliacao-${slug}-${pseudonym(record, playerId)}.md`, () => buildAiFile(record, [playerId]), 'text/markdown')}
           data-testid="ai-export-student"
         >
           <Icon name="download" /> Arquivo para IA (aluno)

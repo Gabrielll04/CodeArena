@@ -312,7 +312,7 @@ export function PackEditorPage() {
               variant="secondary"
               className="w-full"
               disabled={!validation.ok}
-              onClick={() => downloadFile(`${slugify(draft.pack.title, 'pack')}.json`, JSON.stringify(draft, null, 2))}
+              onClick={() => void downloadFile(`${slugify(draft.pack.title, 'pack')}.json`, JSON.stringify(draft, null, 2))}
             >
               <Icon name="download" /> Exportar JSON
             </Button>

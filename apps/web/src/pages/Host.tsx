@@ -473,10 +473,10 @@ function HostEnded({ snapshot }: { snapshot: RoomSnapshot }) {
           <h2 className="font-display text-3xl font-bold">{report.packTitle}</h2>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" size="sm" onClick={() => downloadFile(`relatorio-${report.roomCode}.csv`, reportToCsv(report), 'text/csv')}>
+          <Button variant="secondary" size="sm" onClick={() => void downloadFile(`relatorio-${report.roomCode}.csv`, () => reportToCsv(report), 'text/csv')}>
             <Icon name="download" /> CSV
           </Button>
-          <Button variant="secondary" size="sm" onClick={() => downloadFile(`relatorio-${report.roomCode}.json`, JSON.stringify(report, null, 2))}>
+          <Button variant="secondary" size="sm" onClick={() => void downloadFile(`relatorio-${report.roomCode}.json`, () => JSON.stringify(report, null, 2))}>
             <Icon name="download" /> JSON
           </Button>
           {snapshot.historyId && (
@@ -590,7 +590,7 @@ function SessionInsights({ report }: { report: SessionReport }) {
           <h3 className="font-display text-2xl font-bold">Onde a turma travou</h3>
           <p className="text-sm text-white/50">Itens da checklist com menos conclusões. Bons candidatos para reexplicar na próxima aula.</p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => downloadFile(`itens-${report.roomCode}.csv`, itemsToCsv(report), 'text/csv')}>
+        <Button variant="secondary" size="sm" onClick={() => void downloadFile(`itens-${report.roomCode}.csv`, () => itemsToCsv(report), 'text/csv')}>
           <Icon name="download" /> Itens (CSV)
         </Button>
       </div>
@@ -664,7 +664,7 @@ function SessionTimelines({ report, players }: { report: SessionReport; players:
           <h3 className="font-display text-2xl font-bold">Linha do tempo</h3>
           {flagged > 0 && <p className="text-sm text-white/50">{plural(flagged, 'resposta', 'respostas')} para revisar.</p>}
         </div>
-        <Button variant="secondary" size="sm" onClick={() => downloadFile(`colagens-${report.roomCode}.csv`, timelinesToCsv(report, timelines, players), 'text/csv')}>
+        <Button variant="secondary" size="sm" onClick={() => void downloadFile(`colagens-${report.roomCode}.csv`, () => timelinesToCsv(report, timelines, players), 'text/csv')}>
           <Icon name="download" /> Colagens (CSV)
         </Button>
       </div>

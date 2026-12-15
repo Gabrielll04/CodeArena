@@ -38,7 +38,7 @@ export function TeacherPage() {
 
   const exportPack = async (id: string) => {
     const stored = await api.getPack(id);
-    downloadFile(`${stored.id}.json`, JSON.stringify(stored.pack, null, 2));
+    void downloadFile(`${stored.id}.json`, JSON.stringify(stored.pack, null, 2));
   };
 
   // Busca o pack antes de abrir o diálogo: assim ele já aparece completo, sem spinner e sem mudar de tamanho.
