@@ -498,9 +498,10 @@ function AiImportDialog({
             variant="primary"
             disabled={!result?.entries.length}
             onClick={() => {
-              void onApply(result!.entries);
-              read('');
+              if (!result?.entries.length) return;
               onClose();
+              read('');
+              void onApply(result.entries);
             }}
             data-testid="ai-import-apply"
           >

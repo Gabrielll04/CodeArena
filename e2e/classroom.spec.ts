@@ -445,6 +445,10 @@ test('atividade: respostas salvas sem correção automática, avaliação MSEP p
   await host.getByTestId('ai-import-text').fill('```json\n' + JSON.stringify(reply) + '\n```');
   await expect(host.getByTestId('ai-import-summary')).toContainText('4 critérios avaliados em 2 respostas');
   await host.getByTestId('ai-import-apply').click();
+  // O diálogo fechado não pode ficar por cima da página: os botões seguem funcionando logo depois de importar.
+  await expect(host.locator('[data-dialog-layer="closed"][inert]').first()).toBeAttached();
+  const [csvAfterImport] = await Promise.all([host.waitForEvent('download'), host.getByTestId('download-grades').click({ timeout: 5_000 })]);
+  expect(await readDownload(csvAfterImport)).toContain('aluno;q1;q2;nota;capacidades_a_recuperar');
   await host.getByTestId('student-Bia').click();
   await expect(host.getByTestId('student-evaluation').getByTestId('final-grade')).toHaveText('0');
   await expect(host.getByTestId('student-evaluation').getByText('Sem resposta.', { exact: true }).first()).toBeVisible();

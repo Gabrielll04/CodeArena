@@ -4,6 +4,7 @@ import {
   forwardRef,
   useEffect,
   useId,
+  useRef,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
@@ -161,46 +162,56 @@ export function Dialog({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
+  // Diálogo fechado não recebe cliques nem foco, nem durante a animação de saída nem se ela travar (o framer-motion
+  // às vezes não remove o elemento no fim do exit). Sem isso, a camada transparente que sobra fica por cima da página
+  // e os botões param de responder. O React 18 não tipa `inert`, então vai pelo DOM.
+  const layerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    layerRef.current?.toggleAttribute('inert', !open);
+  }, [open]);
+
   // Portal em document.body: ancestrais com backdrop-filter/transform (ex.: a barra superior)
   // viram o "containing block" de elementos fixed e prenderiam o diálogo dentro deles.
   return createPortal(
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.12 }}
-        >
-          <div className="absolute inset-0 bg-ink-950/85" onClick={onClose} aria-hidden />
+    <div ref={layerRef} className={open ? undefined : 'pointer-events-none'} data-dialog-layer={open ? 'open' : 'closed'}>
+      <AnimatePresence>
+        {open && (
           <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={title}
-            initial={{ y: 12, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 8, opacity: 0 }}
-            transition={{ duration: 0.16, ease: 'easeOut' }}
-            className={cx(
-              'relative flex max-h-full w-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-ink-850 shadow-2xl',
-              wide === 'full' ? 'h-full max-w-[1500px]' : wide ? 'max-w-3xl' : 'max-w-lg',
-            )}
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.12 }}
           >
-            <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-4">
-              <h2 className="font-display text-lg font-bold">{title}</h2>
-              <button type="button" onClick={onClose} aria-label="Fechar" className="rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white">
-                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </svg>
-              </button>
-            </div>
-            <div className="min-h-0 flex-1 overflow-auto px-5 py-4">{children}</div>
-            {footer && <div className="flex justify-end gap-2 border-t border-white/[0.07] px-5 py-3">{footer}</div>}
+            <div className="absolute inset-0 bg-ink-950/85" onClick={onClose} aria-hidden />
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={title}
+              initial={{ y: 12, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 8, opacity: 0 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
+              className={cx(
+                'relative flex max-h-full w-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-ink-850 shadow-2xl',
+                wide === 'full' ? 'h-full max-w-[1500px]' : wide ? 'max-w-3xl' : 'max-w-lg',
+              )}
+            >
+              <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-4">
+                <h2 className="font-display text-lg font-bold">{title}</h2>
+                <button type="button" onClick={onClose} aria-label="Fechar" className="rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white">
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <path d="M6 6l12 12M18 6 6 18" />
+                  </svg>
+                </button>
+              </div>
+              <div className="min-h-0 flex-1 overflow-auto px-5 py-4">{children}</div>
+              {footer && <div className="flex justify-end gap-2 border-t border-white/[0.07] px-5 py-3">{footer}</div>}
+            </motion.div>
           </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>,
+        )}
+      </AnimatePresence>
+    </div>,
     document.body,
   );
 }
